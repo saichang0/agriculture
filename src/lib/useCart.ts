@@ -22,7 +22,8 @@ export function computeLinePrice(product: Product, unitId: string | null, quanti
   const wholesalePrice = packagingUnit ? packagingUnit.wholesalePrice : product.wholesalePrice;
   const wholesaleMinQty = packagingUnit ? packagingUnit.wholesaleMinQty : product.wholesaleMinQty;
 
-  const useWholesale = quantity >= wholesaleMinQty;
+  // A wholesale price of 0 means none was set, so the retail price applies.
+  const useWholesale = wholesalePrice > 0 && quantity >= wholesaleMinQty;
   const unitPrice = useWholesale ? wholesalePrice : retailPrice;
   return {
     unitPrice,

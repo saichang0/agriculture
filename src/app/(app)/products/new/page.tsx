@@ -175,7 +175,7 @@ export default function NewProductPage() {
                   label="ລາຄາສົ່ງ"
                   value={wholesalePrice}
                   onChange={setWholesalePrice}
-                  required
+                  placeholder="ບໍ່ບັງຄັບ"
                 />
               </div>
               <NumberInput

@@ -96,7 +96,7 @@ export function PackagingUnitsSection({ rows, onChange, units, onCreateUnit }: P
               label="ລາຄາສົ່ງ"
               value={row.wholesalePrice}
               onChange={(wholesalePrice) => updateRow(index, { wholesalePrice })}
-              required
+              placeholder="ບໍ່ບັງຄັບ"
             />
           </div>
 

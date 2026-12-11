@@ -68,7 +68,8 @@ export default function EditProductPage() {
     setUnitId(p.unitId);
     setCostPrice(String(p.costPrice));
     setRetailPrice(String(p.retailPrice));
-    setWholesalePrice(String(p.wholesalePrice));
+    // 0 means no wholesale price, so show the field as empty.
+    setWholesalePrice(p.wholesalePrice ? String(p.wholesalePrice) : "");
     setWholesaleMinQty(String(p.wholesaleMinQty));
     setStockQty(String(p.stockQty));
     setMinStockAlert(String(p.minStockAlert));
@@ -79,7 +80,7 @@ export default function EditProductPage() {
         factor: String(u.factor),
         costPrice: String(u.costPrice),
         retailPrice: String(u.retailPrice),
-        wholesalePrice: String(u.wholesalePrice),
+        wholesalePrice: u.wholesalePrice ? String(u.wholesalePrice) : "",
         wholesaleMinQty: String(u.wholesaleMinQty),
       }))
     );
@@ -235,7 +236,7 @@ export default function EditProductPage() {
                   label="ລາຄາສົ່ງ"
                   value={wholesalePrice}
                   onChange={setWholesalePrice}
-                  required
+                  placeholder="ບໍ່ບັງຄັບ"
                 />
               </div>
               <NumberInput

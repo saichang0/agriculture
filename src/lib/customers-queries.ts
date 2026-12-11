@@ -111,6 +111,7 @@ export interface SaleItem {
   unitPrice: number;
   priceType: string;
   subtotal: number;
+  unitId: string | null;
 }
 
 export interface Sale {
@@ -155,6 +156,7 @@ export const SALES_BY_CUSTOMER: TypedDocumentNode<SalesByCustomerData, SalesByCu
         unitPrice
         priceType
         subtotal
+        unitId
       }
     }
   }

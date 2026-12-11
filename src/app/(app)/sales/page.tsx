@@ -634,9 +634,15 @@ export default function SalesPage() {
                     </div>
 
                     <div className="hidden w-32 shrink-0 text-right text-xs text-text-secondary md:block">
-                      {formatMoney(p.wholesalePrice)} ກີບ
-                      <br />
-                      (≥{p.wholesaleMinQty} ຫົວໜ່ວຍ)
+                      {p.wholesalePrice > 0 ? (
+                        <>
+                          {formatMoney(p.wholesalePrice)} ກີບ
+                          <br />
+                          (≥{p.wholesaleMinQty} ຫົວໜ່ວຍ)
+                        </>
+                      ) : (
+                        "-"
+                      )}
                     </div>
 
                     <div className="w-16 shrink-0 text-right text-sm text-text-primary sm:w-28">

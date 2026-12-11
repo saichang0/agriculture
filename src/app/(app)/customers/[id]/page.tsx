@@ -10,6 +10,8 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Toast } from "@/components/ui/Toast";
 import { CustomerFormDialog } from "@/components/customers/CustomerFormDialog";
 import { DebtPaymentDialog } from "@/components/customers/DebtPaymentDialog";
+import { SaleItemsTable, SaleItemRow } from "@/components/customers/SaleItemsTable";
+import { PRODUCTS_PAGE_DATA } from "@/lib/products-queries";
 import {
   CUSTOMER_BY_ID,
   SALES_BY_CUSTOMER,
@@ -77,6 +79,7 @@ export default function CustomerDetailPage() {
     variables: { customerId },
     fetchPolicy: "cache-and-network",
   });
+  const { data: productsData } = useQuery(PRODUCTS_PAGE_DATA);
 
   const [updateCustomer, { loading: updating }] = useMutation(UPDATE_CUSTOMER, {
     refetchQueries: [{ query: CUSTOMER_BY_ID, variables: { id: customerId } }],
@@ -104,6 +107,39 @@ export default function CustomerDetailPage() {
   });
 
   const dueReminders = sales.filter((s) => s.debt > 0 && s.dueDate && isDueTodayOrPast(s.dueDate));
+
+  function toItemRows(items: Sale["items"]): SaleItemRow[] {
+    return items.map((item) => {
+      const product = productsData?.products.find((p) => p.id === item.productId);
+      // A null unitId means the item was sold in the product's base unit.
+      const unitId = item.unitId ?? product?.unitId;
+      return {
+        key: item.id,
+        name: product?.name ?? (productsData ? "ສິນຄ້າຖືກລຶບແລ້ວ" : "..."),
+        unitName: productsData?.units.find((u) => u.id === unitId)?.name ?? "",
+        quantity: item.quantity,
+        unitPrice: item.unitPrice,
+        subtotal: item.subtotal,
+      };
+    });
+  }
+
+  // Everything on bills that still have a balance, merged by product and selling unit.
+  // Payments are recorded per bill, not per item, so these are the full item amounts.
+  const owedItems = sales.filter((s) => s.debt > 0).flatMap((s) => s.items);
+  const owedByProduct = new Map<string, SaleItemRow>();
+  toItemRows(owedItems).forEach((row, i) => {
+    const key = `${owedItems[i].productId}:${owedItems[i].unitId ?? ""}`;
+    const prev = owedByProduct.get(key);
+    owedByProduct.set(key, {
+      ...row,
+      key,
+      unitPrice: undefined,
+      quantity: row.quantity + (prev?.quantity ?? 0),
+      subtotal: row.subtotal + (prev?.subtotal ?? 0),
+    });
+  });
+  const owedRows = [...owedByProduct.values()];
 
   function showToast(message: string) {
     setSuccessToast(message);
@@ -207,6 +243,18 @@ export default function CustomerDetailPage() {
         </div>
       )}
 
+      {owedRows.length > 0 && (
+        <div className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4">
+          <div>
+            <h2 className="text-sm font-semibold text-text-primary">ສິນຄ້າທີ່ຍັງຕິດໜີ້</h2>
+            <p className="mt-0.5 text-xs text-text-secondary">
+              ລວມສິນຄ້າຈາກທຸກບິນທີ່ຍັງຈ່າຍບໍ່ຄົບ. ມູນຄ່າສິນຄ້າອາດຫຼາຍກວ່າໜີ້ຄ້າງ ຖ້າມີການຈ່າຍບາງສ່ວນ ຫຼື ສ່ວນຫຼຸດແລ້ວ.
+            </p>
+          </div>
+          <SaleItemsTable rows={owedRows} />
+        </div>
+      )}
+
       {/* Status filter */}
       <div className="flex gap-2">
         {STATUS_FILTERS.map((f) => (
@@ -244,6 +292,7 @@ export default function CustomerDetailPage() {
                 </div>
                 {statusBadge(sale.paymentStatus)}
               </div>
+              <SaleItemsTable rows={toItemRows(sale.items)} />
               <div className="flex items-center gap-6 text-sm">
                 <span className="text-text-secondary">
                   ຍອດລວມ <span className="text-text-primary">{formatMoney(sale.total)} ກີບ</span>

@@ -273,7 +273,7 @@ export default function ProductsPage() {
                     </td>
                     <td className="px-4 py-3 text-text-primary">{formatMoney(p.costPrice)}</td>
                     <td className="px-4 py-3 text-text-primary">{formatMoney(p.retailPrice)}</td>
-                    <td className="px-4 py-3 text-text-primary">{formatMoney(p.wholesalePrice)}</td>
+                    <td className="px-4 py-3 text-text-primary">{p.wholesalePrice > 0 ? formatMoney(p.wholesalePrice) : "-"}</td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
                         <span className="text-text-primary">{formatMoney(p.stockQty)}</span>
