@@ -338,6 +338,7 @@ export default function SalesPage() {
       );
 
     cart.loadLines(lines);
+    setDiscountStr(editSaleData.sale.discount ? String(editSaleData.sale.discount) : "");
     setHydratedEditId(editSaleId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editSaleId, editSaleData, productsData, hydratedEditId]);
@@ -436,6 +437,7 @@ export default function SalesPage() {
         id: editSaleId,
         input: {
           items: cart.lines.map((l) => ({ productId: l.product.id, quantity: l.quantity, unitId: l.unitId })),
+          discount,
         },
       },
     });

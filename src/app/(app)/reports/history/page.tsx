@@ -25,11 +25,19 @@ function formatDateTime(unixSecondsStr: string) {
   return `${datePart} ${timePart}`;
 }
 
+function toDateStr(d: Date) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 function saleDateStr(unixSecondsStr: string) {
   const seconds = Number(unixSecondsStr);
   if (Number.isNaN(seconds)) return "";
-  const d = new Date(seconds * 1000);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  return toDateStr(new Date(seconds * 1000));
+}
+
+function todayRange(): DateRange {
+  const today = toDateStr(new Date());
+  return { from: today, to: today };
 }
 
 export default function ReportsHistoryPage() {
@@ -39,7 +47,8 @@ export default function ReportsHistoryPage() {
   });
 
   const [search, setSearch] = useState("");
-  const [dateRange, setDateRange] = useState<DateRange>({ from: null, to: null });
+  // Shows today's sales by default; other dates are picked with the filter.
+  const [dateRange, setDateRange] = useState<DateRange>(todayRange);
 
   const customerById = useMemo(() => {
     const map = new Map<string, string>();
@@ -113,7 +122,13 @@ export default function ReportsHistoryPage() {
 
       {filtered.length === 0 ? (
         <EmptyState
-          title={completedSales.length === 0 ? "ຍັງບໍ່ມີບິນທີ່ຂາຍສຳເລັດ" : "ບໍ່ພົບບິນທີ່ຄົ້ນຫາ"}
+          title={
+            completedSales.length === 0
+              ? "ຍັງບໍ່ມີບິນທີ່ຂາຍສຳເລັດ"
+              : dateFiltered.length === 0
+                ? "ບໍ່ມີບິນໃນຊ່ວງວັນທີທີ່ເລືອກ"
+                : "ບໍ່ພົບບິນທີ່ຄົ້ນຫາ"
+          }
         />
       ) : (
         <div className="overflow-x-auto rounded-card border border-border bg-surface">
